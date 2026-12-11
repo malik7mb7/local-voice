@@ -4,8 +4,8 @@
 import { hasArabic } from "./clean.js";
 
 export const RTL_MODES = Object.freeze(["auto", "always", "never"]);
-const RLM = "‏";
-const STRONG_RTL = /[֐-ࣿיִ-﷿ﹰ-﻿]/;
+const RLM = "\u200F";
+const STRONG_RTL = /[֐-ࣿיִ-﷿ﹰ-\uFEFF]/;
 const STRONG_LTR = /[A-Za-zÀ-ɏͰ-ϿЀ-ӿ]/;
 
 /** 3723.5 -> "01:02:03,500" (SRT) or "01:02:03.500" (VTT). */
@@ -108,7 +108,7 @@ export function toSrt(segments, { maxChars, maxLines, rtl = "auto", bom = true }
   if (!RTL_MODES.includes(rtl)) throw new RangeError(`rtl must be one of ${RTL_MODES.join(", ")}`);
   const cues = toCues(segments, { maxChars, maxLines });
   const blocks = cues.map((c, i) => `${i + 1}\n${formatTime(c.start, ",")} --> ${formatTime(c.end, ",")}\n${c.lines.map((l) => rtlLine(safeLine(l), rtl)).join("\n")}\n`);
-  return (bom ? "﻿" : "") + blocks.join("\n");
+  return (bom ? "\uFEFF" : "") + blocks.join("\n");
 }
 
 /** WebVTT text: header, times with a dot, & < > escaped. */

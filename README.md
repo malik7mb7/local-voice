@@ -10,7 +10,7 @@ local-voice is a command-line tool and a small library for Node.js 22 or newer. 
 - **Text to speech for test sets.** Reads text aloud into a WAV file with [Piper](https://github.com/OHF-Voice/piper1-gpl), so you can build test recordings without recording real people.
 - **Private by design.** Nothing is uploaded and nothing is downloaded. The only network use is a whisper-server on the same machine, and other addresses, redirects and proxy setups are refused. See [Privacy](#privacy).
 
-> **Status:** version 0.1.0. The package is not published to npm. Install it from GitHub (see [Install](#install)).
+> **Status:** version 0.1.0. The package is not published to npm. Install it from GitHub (see [Install](#install)). The tests pass in CI on Ubuntu, macOS and Windows with Node.js 22 and 24, and one Linux job transcribes a clip with a real whisper.cpp build; ffmpeg, Piper and whisper-server are tested only with stand-ins (see [Limits](#limits)).
 
 ## Quick start
 
@@ -402,6 +402,12 @@ echo "شكرا لكم، نلتقي الأسبوع القادم. نلتقي ال�
 
 ```text
 شكرا لكم، نلتقي الأسبوع القادم.
+```
+
+On standard error, `clean` says what it removed:
+
+```text
+Removed 4 repeated phrases. Use --keep-repeats to keep them.
 ```
 
 A single word gets a higher limit, because people repeat one word for emphasis. It is cut only when it comes more than six times in a row, so this stays as it is:

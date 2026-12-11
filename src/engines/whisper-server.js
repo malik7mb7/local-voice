@@ -2,7 +2,7 @@
 // (whisper-server --host 127.0.0.1 --port 8080 -m model.bin). Only loopback addresses are allowed,
 // redirects are refused and an environment proxy is refused, so a recording cannot leave the computer.
 
-import { readFile } from "node:fs/promises";
+import { openAsBlob } from "node:fs";
 import { assertLocal } from "../net.js";
 import { EngineError, InputError, LocalOnlyError } from "../errors.js";
 
@@ -48,7 +48,8 @@ export async function transcribeServer(audio, settings = {}) {
   if (!MIME[audio.format]) throw new InputError(`${audio.format.toUpperCase()} must be converted first; whisper-server reads WAV, MP3, FLAC and OGG.`);
   const where = endpoint(s.url, "/inference");
   const form = new FormData();
-  form.append("file", new Blob([await readFile(audio.path)], { type: MIME[audio.format] }), `audio.${audio.format}`);
+  // openAsBlob reads the file while it is sent, so a long recording is not held in memory.
+  form.append("file", await openAsBlob(audio.path, { type: MIME[audio.format] }), `audio.${audio.format}`);
   form.append("response_format", "verbose_json");
   form.append("language", s.lang);
   form.append("temperature", "0.0");

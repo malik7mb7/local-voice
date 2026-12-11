@@ -41,7 +41,7 @@ test("transcribe prints text, JSON, SRT and VTT", async () => {
   assert.equal(json.engine, "whisper-cli");
   io = memoryIo({ env });
   assert.equal(await main(["transcribe", audio, "--format", "srt"], io), 0);
-  assert.equal(io.out, "﻿1\n00:00:00,000 --> 00:00:02,500\nصباح الخير جميعا\n\n2\n00:00:02,500 --> 00:00:05,000\n‏Excel هو البرنامج\n");
+  assert.equal(io.out, "\uFEFF1\n00:00:00,000 --> 00:00:02,500\nصباح الخير جميعا\n\n2\n00:00:02,500 --> 00:00:05,000\n\u200FExcel هو البرنامج\n");
   io = memoryIo({ env });
   assert.equal(await main(["transcribe", audio, "--format", "vtt", "--rtl", "never", "--max-chars", "10"], io), 0);
   assert.equal(io.out, "WEBVTT\n\n00:00:00.000 --> 00:00:02.500\nصباح الخير\nجميعا\n\n00:00:02.500 --> 00:00:05.000\nExcel هو\nالبرنامج\n");
@@ -149,7 +149,7 @@ test("subtitles remakes SRT or VTT from a JSON transcript", async () => {
   assert.equal(io.out.split("-->").length - 1, 4);
   io = memoryIo();
   assert.equal(await main(["subtitles", json], io), 0);
-  assert.match(io.out, /^﻿1\n/);
+  assert.match(io.out, /^\uFEFF1\n/);
   const bad = join(dir, "bad.json");
   writeFileSync(bad, '{"text":"x"}');
   io = memoryIo();
@@ -165,7 +165,7 @@ test("subtitles remakes SRT or VTT from a JSON transcript", async () => {
 
 test("clean reads a file or standard input", async () => {
   const { dir } = setup();
-  let io = memoryIo({ stdin: "﻿الاجتماع  ‏يوم ١٥ ،  آذار" });
+  let io = memoryIo({ stdin: "\uFEFFالاجتماع  \u200Fيوم ١٥ ،  آذار" });
   assert.equal(await main(["clean", "--digits", "latin"], io), 0);
   assert.equal(io.out, "الاجتماع يوم 15، آذار\n");
   const f = join(dir, "t.txt");
@@ -256,4 +256,29 @@ test("doctor reports what is ready", async () => {
   io = memoryIo({ env: {} });
   assert.equal(await main(["doctor", "--engine", "whisper-server", "--url", "http://10.1.2.3:8080"], io), 3);
   assert.match(io.out, /FAIL  whisper-server: Refusing/);
+});
+
+test("a transcript with a segment that is not an object is wrong input, exit 2", async () => {
+  const dir = tempDir();
+  const bad = join(dir, "null.json");
+  for (const segments of ["[null]", "[1]", '["x"]']) {
+    writeFileSync(bad, `{"segments":${segments}}`);
+    const io = memoryIo();
+    assert.equal(await main(["subtitles", bad], io), 2, segments);
+    assert.match(io.err, /Segment 1 has no valid start and end times/);
+  }
+});
+
+test("clean says when it removed repeated phrases", async () => {
+  const loop = "شكرا شكرا شكرا شكرا شكرا شكرا شكرا شكرا";
+  let io = memoryIo({ stdin: loop });
+  assert.equal(await main(["clean"], io), 0);
+  assert.equal(io.out, "شكرا\n");
+  assert.match(io.err, /^Removed 7 repeated phrases\. Use --keep-repeats to keep them\.\n$/);
+  io = memoryIo({ stdin: loop });
+  assert.equal(await main(["clean", "--keep-repeats"], io), 0);
+  assert.equal(io.err, "");
+  io = memoryIo({ stdin: "نص عادي" });
+  assert.equal(await main(["clean"], io), 0);
+  assert.equal(io.err, "");
 });

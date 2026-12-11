@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { formatTime, wrapWords, toCues, toSrt, toVtt, rtlLine, firstStrong } from "../src/subtitles.js";
 
-const RLM = "‏";
+const RLM = "\u200F";
 
 test("formatTime writes SRT and VTT times", () => {
   assert.equal(formatTime(0), "00:00:00,000");
@@ -47,8 +47,8 @@ test("toSrt writes numbered cues with a BOM", () => {
     { start: 0, end: 2.5, text: "مرحبا بكم" },
     { start: 2.5, end: 4, text: "Zoom --> غدا" },
   ]);
-  assert.equal(srt, `﻿1\n00:00:00,000 --> 00:00:02,500\nمرحبا بكم\n\n2\n00:00:02,500 --> 00:00:04,000\n${RLM}Zoom -> غدا\n`);
-  assert.ok(!toSrt([{ start: 0, end: 1, text: "x" }], { bom: false }).startsWith("﻿"));
+  assert.equal(srt, `\uFEFF1\n00:00:00,000 --> 00:00:02,500\nمرحبا بكم\n\n2\n00:00:02,500 --> 00:00:04,000\n${RLM}Zoom -> غدا\n`);
+  assert.ok(!toSrt([{ start: 0, end: 1, text: "x" }], { bom: false }).startsWith("\uFEFF"));
   assert.throws(() => toSrt([], { rtl: "left" }), RangeError);
 });
 

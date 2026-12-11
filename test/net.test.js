@@ -71,7 +71,7 @@ test("whisper-server engine sends the audio as a form and reads verbose_json", a
     req.on("end", () => {
       seen = { method: req.method, path: req.url, type: req.headers["content-type"], body: Buffer.concat(chunks).toString("utf8") };
       res.setHeader("content-type", "application/json");
-      res.end(JSON.stringify({ language: "arabic", segments: [{ start: 0, end: 1.5, text: " مرحبا ‏بكم" }, { start: 1.5, end: 3, text: "شكرا" }] }));
+      res.end(JSON.stringify({ language: "arabic", segments: [{ start: 0, end: 1.5, text: " مرحبا \u200Fبكم" }, { start: 1.5, end: 3, text: "شكرا" }] }));
     });
   });
   try {

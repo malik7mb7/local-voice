@@ -98,9 +98,9 @@ export function segmentsOf(data) {
     throw new InputError("This JSON file is not a local-voice transcript (no segments). Make one with: local-voice transcribe <audio> --format json");
   }
   return data.segments.map((s, i) => {
-    const start = Number(s.start);
-    const end = Number(s.end);
+    const start = Number(s?.start);
+    const end = Number(s?.end);
     if (!Number.isFinite(start) || !Number.isFinite(end) || start < 0 || end < 0) throw new InputError(`Segment ${i + 1} has no valid start and end times`);
-    return { start, end, text: String(s.text ?? "") };
+    return { start, end, text: String(s?.text ?? "") };
   });
 }

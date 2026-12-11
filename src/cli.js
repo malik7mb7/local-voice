@@ -247,7 +247,7 @@ async function cmdSubtitles(files, v, io) {
   if (format !== "srt" && format !== "vtt") throw new InputError("--format must be srt or vtt");
   let data;
   try {
-    data = JSON.parse((await readFile(files[0], "utf8")).replace(/^﻿/, ""));
+    data = JSON.parse((await readFile(files[0], "utf8")).replace(/^\uFEFF/, ""));
   } catch (e) {
     throw new InputError(e.code === "ENOENT" ? `File not found: ${files[0]}` : `${files[0]} is not a JSON file`);
   }
@@ -270,7 +270,8 @@ async function cmdClean(files, v, io) {
       throw new InputError(e.code === "ENOENT" ? `File not found: ${files[0]}` : `Cannot read ${files[0]}`);
     }
   } else text = await readStdin(io.stdin);
-  const { text: out } = cleanText(text.replace(/^﻿/, ""), cleanOptions(v));
+  const { text: out, repeatsRemoved } = cleanText(text.replace(/^\uFEFF/, ""), cleanOptions(v));
+  if (repeatsRemoved > 0) io.stderr.write(`Removed ${repeatsRemoved} repeated ${repeatsRemoved === 1 ? "phrase" : "phrases"}. Use --keep-repeats to keep them.\n`);
   if (v.out) await writeOut(v.out, `${out}\n`, { force: v.force, inputs: files });
   else io.stdout.write(out ? `${out}\n` : "");
   return 0;
@@ -283,7 +284,7 @@ async function cmdSpeak(words, v, io) {
   if (v.file) {
     if (words.length) throw new InputError("Give the text or --file, not both");
     try {
-      text = (await readFile(v.file, "utf8")).replace(/^﻿/, "");
+      text = (await readFile(v.file, "utf8")).replace(/^\uFEFF/, "");
     } catch {
       throw new InputError(`Cannot read ${v.file}`);
     }

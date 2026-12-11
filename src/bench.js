@@ -52,7 +52,7 @@ export async function runBench(engine, dir, clean = {}, { onRow } = {}) {
   const silence = [];
   const sums = { chars: 0, charEdits: 0, words: 0, wordEdits: 0, nChars: 0, nCharEdits: 0, nWords: 0, nWordEdits: 0, ms: 0, audio: 0 };
   for (const s of samples) {
-    const truth = (await readFile(s.truth, "utf8")).replace(/^﻿/, "");
+    const truth = (await readFile(s.truth, "utf8")).replace(/^\uFEFF/, "");
     const t0 = performance.now();
     const tr = await transcribeFile(engine, s.audio, clean);
     const ms = Math.round(performance.now() - t0);

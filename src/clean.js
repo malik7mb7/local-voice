@@ -7,8 +7,8 @@ import { normalize, toLatinDigits, toArabicDigits, BIDI_MARKS } from "./vendor/a
 export const MERGE_GAP = 1;
 export const DIGIT_MODES = Object.freeze(["keep", "latin", "arabic"]);
 const BIDI_RE = new RegExp(`[${BIDI_MARKS}]`, "g");
-const ZERO_WIDTH_RE = /[​⁠﻿]/g;
-const ARABIC_RE = /[؀-ۿݐ-ݿࢠ-ࣿﭐ-﷿ﹰ-﻿]/;
+const ZERO_WIDTH_RE = /[\u200B\u2060\uFEFF]/g;
+const ARABIC_RE = /[؀-ۿݐ-ݿࢠ-ࣿﭐ-﷿ﹰ-\uFEFF]/;
 
 /** True when the text has Arabic letters. */
 export function hasArabic(text) {
@@ -59,7 +59,7 @@ export function cleanText(text, { digits = "keep", normalize: norm = false, coll
   s = s
     .split("\n")
     .map((line) => {
-      let l = line.replace(/[ \t  ]+/g, " ").trim();
+      let l = line.replace(/[ \t\u00A0\u202F]+/g, " ").trim();
       if (collapse) {
         const c = collapseRepeats(l);
         l = c.text;
@@ -100,7 +100,7 @@ export function cleanSegments(segments, options = {}) {
     // Only a repeat that follows straight on (gap of at most MERGE_GAP seconds) is a loop; the same short
     // answer said twice with a pause between is kept twice.
     if (options.collapse !== false && prev && prev.text === text && Number(seg.start) - prev.end <= MERGE_GAP) {
-      prev.end = Math.max(prev.end, seg.end);
+      prev.end = round(Math.max(prev.end, seg.end));
       merged++;
       continue;
     }

@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { cleanText, cleanSegments, collapseRepeats, hasArabic } from "../src/clean.js";
 
 test("cleanText removes direction marks and zero-width characters and tidies spaces", () => {
-  const r = cleanText("  الاجتماع ‏يوم‎   الخميس⁦ 15⁩ ​ ؟ ");
+  const r = cleanText("  الاجتماع \u200Fيوم\u200E   الخميس\u2066 15\u2069 \u200B ؟ ");
   assert.equal(r.text, "الاجتماع يوم الخميس 15؟");
 });
 
@@ -62,4 +62,13 @@ test("hasArabic", () => {
   assert.equal(hasArabic("Meeting at 10"), false);
   assert.equal(hasArabic("اجتماع"), true);
   assert.equal(hasArabic("ﻻ"), true);
+});
+
+test("a merged repeat keeps an end time rounded to milliseconds", () => {
+  const { segments } = cleanSegments([
+    { start: 1, end: 2.1, text: "مرحبا" },
+    { start: 2.1, end: 12.340000000000002, text: "مرحبا" },
+  ]);
+  assert.equal(segments.length, 1);
+  assert.equal(segments[0].end, 12.34);
 });

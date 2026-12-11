@@ -1,0 +1,81 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    # The automated tests use stand-in programs (no whisper.cpp, ffmpeg or Piper) and run offline.
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        node: [22, 24]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ matrix.node }}
+      - run: npm test
+      - run: npm run readme:check
+
+  real-whisper:
+    # One real transcription on Linux: whisper.cpp 1.9.6 built from source, the base model checked by SHA-1.
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      WHISPER_COMMIT: 96ec4d9823e9d0211944172da35f9f29134af990 # tag v1.9.6
+      MODEL_SHA1: 465707469ff3a37a2b9b8d8f89f2f99de7299dac # ggml-base.bin
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/whisper
+          key: whisper-${{ env.WHISPER_COMMIT }}-${{ env.MODEL_SHA1 }}
+      - name: Build whisper.cpp and get the base model
+        run: |
+          set -eu
+          mkdir -p ~/whisper
+          cd ~/whisper
+          if [ ! -x bin/whisper-cli ]; then
+            git init -q src
+            git -C src fetch -q --depth 1 https://github.com/ggml-org/whisper.cpp.git "$WHISPER_COMMIT"
+            git -C src checkout -q FETCH_HEAD
+            cmake -S src -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF -DWHISPER_BUILD_TESTS=OFF
+            cmake --build build -j "$(nproc)" --target whisper-cli
+            mkdir -p bin
+            cp build/bin/whisper-cli bin/
+            rm -rf src build
+          fi
+          if [ ! -f ggml-base.bin ]; then
+            curl -fsSL -o ggml-base.bin https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-base.bin
+          fi
+          echo "$MODEL_SHA1  ggml-base.bin" | sha1sum -c -
+      - name: Transcribe a test clip
+        run: |
+          set -eu
+          export LOCAL_VOICE_WHISPER="$HOME/whisper/bin/whisper-cli"
+          export LOCAL_VOICE_MODEL="$HOME/whisper/ggml-base.bin"
+          node bin/local-voice.js doctor
+          node bin/local-voice.js transcribe testset/audio/05-msa-question.wav --format json --out out.json
+          node -e '
+            const t = JSON.parse(require("fs").readFileSync("out.json", "utf8"));
+            console.log(t.text);
+            if (t.language !== "ar") throw new Error("language was " + t.language);
+            if (!t.text.includes("مراجعة العقد الجديد")) throw new Error("unexpected text");
+          '
+          node bin/local-voice.js subtitles out.json --format vtt

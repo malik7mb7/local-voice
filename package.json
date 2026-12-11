@@ -1,0 +1,48 @@
+{
+  "name": "local-voice",
+  "version": "0.1.0",
+  "description": "Transcribe Arabic and English speech on your own machine with whisper.cpp: clean Arabic text, SRT and WebVTT subtitles, and measured accuracy. Audio never leaves the computer. Zero dependencies.",
+  "keywords": [
+    "arabic",
+    "speech-to-text",
+    "transcription",
+    "whisper",
+    "whisper.cpp",
+    "subtitles",
+    "srt",
+    "webvtt",
+    "piper",
+    "text-to-speech",
+    "offline",
+    "privacy",
+    "wer",
+    "cer"
+  ],
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "author": "malik7mb7",
+  "homepage": "https://github.com/malik7mb7/local-voice#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/malik7mb7/local-voice.git"
+  },
+  "bin": {
+    "local-voice": "bin/local-voice.js"
+  },
+  "exports": {
+    ".": "./src/index.js"
+  },
+  "files": [
+    "bin/",
+    "src/"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test \"test/*.test.js\" \"scripts/*.test.mjs\"",
+    "bench": "node bin/local-voice.js bench testset/audio",
+    "readme:check": "node scripts/readme-check.mjs README.md"
+  }
+}

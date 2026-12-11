@@ -1,0 +1,18 @@
+# Invented sentences for the test set. Columns: id, voice (ar, en or none), Piper length scale, effect (clean, noise10, silence), text.
+# The *-wording rows use Levantine or Gulf words, but the voice reads them as written: this is not real dialect speech.
+01-msa-meeting	ar	1	clean	بدأ الاجتماع الأسبوعي في الساعة العاشرة صباحا، وحضره خمسة من أعضاء الفريق.
+02-msa-sales	ar	1	clean	ارتفعت المبيعات في الربع الثالث بنسبة عشرين بالمئة مقارنة بالعام الماضي.
+03-msa-deadline	ar	1	clean	موعد التسليم النهائي هو الخامس عشر من شهر آذار، ولا يمكن تأجيله.
+04-msa-action	ar	1	clean	على سلمى أن ترسل التقرير المالي إلى الإدارة قبل يوم الخميس.
+05-msa-question	ar	1	clean	هل انتهينا من مراجعة العقد الجديد مع المورد؟
+06-msa-paragraph	ar	1	clean	ناقش الفريق خطة التسويق للموسم القادم. اقترح المدير زيادة الإعلانات على مواقع التواصل، وطلب من قسم المبيعات تقريرا مفصلا عن آراء العملاء. ثم اتفق الحاضرون على موعد الاجتماع التالي.
+07-levantine-wording	ar	1	clean	شو رأيكم نأجل الاجتماع لبكرة الصبح؟ في كتير شغل اليوم.
+08-levantine-wording	ar	1	clean	منيح، خلينا نحكي مع الزبون بعد الظهر.
+09-gulf-wording	ar	1	clean	وش رايكم نخلص الشغل اليوم قبل الظهر؟
+10-gulf-wording	ar	1	clean	ترى الاجتماع بكرة الساعة تسع، لا تتأخرون.
+11-en-meeting	en	1	clean	The weekly meeting started at ten in the morning, and five team members joined.
+12-en-action	en	1	clean	Please send the updated budget to the finance team before Thursday.
+13-msa-noisy	ar	1	noise10	بدأ الاجتماع الأسبوعي في الساعة العاشرة صباحا، وحضره خمسة من أعضاء الفريق.
+14-msa-fast	ar	0.75	clean	موعد التسليم النهائي هو الخامس عشر من شهر آذار، ولا يمكن تأجيله.
+15-silence	none	1	silence	
+16-msa-short-meeting	ar	1	clean	صباح الخير جميعا، نبدأ الاجتماع الآن. || على سلمى أن ترسل التقرير المالي إلى الإدارة قبل يوم الخميس. || هل انتهينا من مراجعة العقد الجديد مع المورد؟ || شكرا لكم، نلتقي الأسبوع القادم.
